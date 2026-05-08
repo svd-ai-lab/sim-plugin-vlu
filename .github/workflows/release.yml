@@ -1,0 +1,60 @@
+name: GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected-version:
+        description: Version in pyproject.toml to release
+        required: true
+        type: string
+      ref:
+        description: Git ref to release
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Verify version
+        run: |
+          expected="${{ inputs.expected-version }}"
+          version=$(uv run --no-project python -c "import pathlib, tomllib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'])")
+          if [ "$expected" != "$version" ]; then
+            echo "expected version $expected does not match pyproject.toml version $version" >&2
+            exit 1
+          fi
+
+      - name: Build wheel
+        run: uv build
+
+      - name: Write release notes
+        run: |
+          cat > RELEASE_NOTES.md <<'EOF'
+          Initial alpha GitHub Release for the VLU sim plugin.
+
+          This wheel requires a licensed VirtualLab Unity installation and a user-provided `vlu_sdk` package in the same Python environment as sim. It does not include vendor software, SDK documentation, license material, or sample files from private documentation.
+          EOF
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ inputs.expected-version }}"
+          tag="v${version}"
+          gh release create "$tag" dist/*.whl \
+            --target "${{ inputs.ref }}" \
+            --title "$tag" \
+            --notes-file RELEASE_NOTES.md

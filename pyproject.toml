@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sim-plugin-vlu"
+version = "0.1.0"
+description = "VirtualLab Unity driver plugin for sim-cli."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+authors = [{ name = "svd-ai-lab" }]
+keywords = ["virtuallab", "vlu", "optics", "simulation", "sim-cli", "plugin"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: Apache Software License",
+]
+dependencies = [
+    "sim-cli-core>=0.3.4",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7",
+    "build>=1.0",
+]
+
+[project.entry-points."sim.drivers"]
+vlu = "sim_plugin_vlu:VluDriver"
+
+[project.entry-points."sim.skills"]
+vlu = "sim_plugin_vlu:skills_dir"
+
+[project.entry-points."sim.plugins"]
+vlu = "sim_plugin_vlu:plugin_info"
+
+[project.urls]
+Homepage = "https://github.com/svd-ai-lab/sim-plugin-vlu"
+Repository = "https://github.com/svd-ai-lab/sim-plugin-vlu"
+Issues = "https://github.com/svd-ai-lab/sim-plugin-vlu/issues"
+Changelog = "https://github.com/svd-ai-lab/sim-plugin-vlu/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sim_plugin_vlu"]
+include = ["src/sim_plugin_vlu/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: tests that build wheels or require external tooling",
+]

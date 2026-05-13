@@ -13,11 +13,19 @@ appropriate vendor or partner channel.
 Python 3.13 is required because the current vendor SDK targets Python 3.13.
 
 ```powershell
-sim plugin install https://github.com/svd-ai-lab/sim-plugin-vlu/releases/download/v0.1.0/sim_plugin_vlu-0.1.0-py3-none-any.whl
+uv python pin 3.13
+uv add sim-cli-core "sim-plugin-vlu @ https://github.com/svd-ai-lab/sim-plugin-vlu/releases/download/v0.1.0/sim_plugin_vlu-0.1.0-py3-none-any.whl"
+uv run sim plugin sync-skills --target .agents/skills --copy
+uv run sim check vlu
+uv run sim plugin doctor vlu --deep
 ```
 
 Install the vendor-provided `vlu_sdk` wheel in the same Python environment as
-`sim` before opening a live VLU session.
+`sim` before opening a live VLU session:
+
+```powershell
+uv add C:\path\to\vlu_sdk-1.0.0-py3-none-any.whl
+```
 
 ## Configure
 
@@ -34,12 +42,12 @@ If no environment variable is set, the driver also checks
 ## Use
 
 ```powershell
-sim check vlu
-sim serve
-sim connect --solver vlu --workspace C:\path\to\workspace
-sim exec --label smoke "print('connected to vlu'); _result = {'ok': True}"
-sim inspect last.result
-sim disconnect
+uv run sim check vlu
+uv run sim serve
+uv run sim connect --solver vlu --workspace C:\path\to\workspace
+uv run sim exec --label smoke "print('connected to vlu'); _result = {'ok': True}"
+uv run sim inspect last.result
+uv run sim disconnect
 ```
 
 `sim exec` snippets receive these names:
